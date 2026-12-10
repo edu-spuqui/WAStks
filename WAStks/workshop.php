@@ -79,6 +79,7 @@ function getWorkshopStickerInfo($pathfilename) {
 		$pair = explode(":", $line);
 		if (!isset($stk['FileSize'])) if ($pair[0]=='  File size') $stk['FileSize']=intval(trim($pair[1]));
 		if (!isset($stk['hasEXIF'])) if ($pair[0]=='  EXIF') $stk['hasEXIF']=intval(trim($pair[1]));
+		if (!isset($stk['Animation'])) if ($pair[0]=='  Animation') $stk['Animation']=intval(trim($pair[1]));
 		if (!isset($stk['CanvasSize'])) {
 			if (str_starts_with($pair[0],'  Canvas size ')) {
 				$stk['CanvasSize']=substr($pair[0],14);
@@ -171,12 +172,22 @@ function buildWorkshopStickerCard($i,$stickerscount,$sticker) {
 				
 				echo PHP_EOL.'<div class=bothbgs>';
 					echo'<div class="background-color">';
-						echo'<img title="'.$sticker['filename'].'" id=workshop'.$i.'img src="'.$sticker['dirname'].'/'.$sticker['filename'].'.webp'.'">';
+						if (
+							isset($_POST['Assemble']) || 
+							isset($_POST['Link']) || 
+							isset($_POST['LinkRemote'])
+						) 
+							echo'<img title="'.$sticker['filename'].'" id=workshop'.$i.'img src="'.$sticker['dirname'].'/'.$sticker['filename'].'.webp?v='.date("H:i:s").'">';
+						else 
+							echo'<img title="'.$sticker['filename'].'" id=workshop'.$i.'img src="'.$sticker['dirname'].'/'.$sticker['filename'].'.webp">';
 					echo'</div>';
 					echo'<div class="background-color-inv">';
-						if (isset($sticker['source']))
-							echo'<img title="Source file over Opposite Background" id=workshop'.$i.'obg src="'.$sticker['source'].'">';
-						else
+						if (isset($sticker['source'])) {
+							if (isset($_POST['Update']) && ($_POST['Update']!="Server")) 
+								echo'<img title="Source file over Opposite Background" id=workshop'.$i.'obg src="'.$sticker['source'].'?v='.date("H:i:s").'">';
+							else
+								echo'<img title="Source file over Opposite Background" id=workshop'.$i.'obg src="'.$sticker['source'].'">';
+						} else
 							echo'<img title="'.$sticker['filename'].'" src="'.$sticker['dirname'].'/'.$sticker['filename'].'.webp'.'">';
 					echo'</div>';
 				echo'</div>';
@@ -191,28 +202,28 @@ function buildWorkshopStickerCard($i,$stickerscount,$sticker) {
 			echo PHP_EOL.'<div id=workshop'.$i.'webpactions class=workshopActions>';
 			{	// Workshop Actions
 
-				if (isset($sticker['source'])) {
-					echo '<input type=hidden id="'.$sticker['filename'].'source" value="'.$sticker['source'].'">'.PHP_EOL;
-					if (file_exists('Favorites/'.$sticker['filename'].'.fav'))	echo '<button onclick="post(\'ToggleFav\', \''.$sticker['filename'].'\')" title="Remove from Favorites">❤</button>';
-					else														echo '<button onclick="post(\'ToggleFav\', \''.$sticker['filename'].'\')" title="Add to Favorites" style="opacity:0.33;">❤</button>';
-				}
-				echo '<button title="Unlink '.$sticker['filename'].'" onclick="post(\'Unlink\', \''.$sticker['filename'].'\')" class="emoji">⛓️‍💥</button>'.PHP_EOL;
+				if ($sticker['TotalDuration'] > 0) echo '<button title="Disassemble '.$sticker['filename'].'" onclick="post(\'Disassemble\', \''.$sticker['filename'].'\')" class="emoji">⬅</button>';
+				else echo '<button title="BackToPng '.$sticker['filename'].'" onclick="post(\'BackToPng\', \''.$sticker['filename'].'\')" class="emoji">⬅</button>';
+
+				echo '<button title="Create Tray Icon" onclick="post(\'CreateTrayIcon\', \''.$sticker['filename'].'\')">🦄</button>';
 				echo '<button title="Rename '.$sticker['filename'].'" id='.$sticker['filename'].'renametoggle onclick="toggleRenaming(\''.$sticker['filename'].'\')">📛</button>'.PHP_EOL;
 				echo '<button title="ToggleSign '.$sticker['filename'].'" onclick="toggleSignature(\''.$sticker['filename'].'\')">✒</button>';
-				
-				echo '<button title="Create Tray Icon" onclick="post(\'CreateTrayIcon\', \''.$sticker['filename'].'\')">🦄</button>';
 				
 				global $isRootedDeviceAvailable;
 				if ($isRootedDeviceAvailable) {
 					echo '<button title="TogglePhone '.$sticker['filename'].'" onclick="togglePhone(\''.$sticker['filename'].'\')">📱</button>';
 				}
 				
-				if ($sticker['TotalDuration'] > 0) echo '<button title="Disassemble '.$sticker['filename'].'" onclick="post(\'Disassemble\', \''.$sticker['filename'].'\')" class="emoji">⬅</button>';
+				echo '<button title="Unlink '.$sticker['filename'].'" onclick="post(\'Unlink\', \''.$sticker['filename'].'\')" class="emoji">⛓️‍💥</button>'.PHP_EOL;
 				if (isset($sticker['source'])) {
 					if (!str_starts_with($sticker['source'], 'WA-Media'))
 						echo '<button onclick="post(\'Update\', \''.$sticker['filename'].'\')" title="Update Source">💾</button>';
 				}
-
+				if (isset($sticker['source'])) {
+					echo '<input type=hidden id="'.$sticker['filename'].'source" value="'.$sticker['source'].'">'.PHP_EOL;
+					if (file_exists('Favorites/'.$sticker['filename'].'.fav'))	echo '<button onclick="post(\'ToggleFav\', \''.$sticker['filename'].'\')" title="Remove from Favorites">❤</button>';
+					else														echo '<button onclick="post(\'ToggleFav\', \''.$sticker['filename'].'\')" title="Add to Favorites" style="opacity:0.33;">❤</button>';
+				}
 			}
 			echo'</div>';
 
@@ -278,7 +289,23 @@ echo'<div id=workshop-title class="server-title">';
 	echo'<span><span class=shadow>🔧</span> Workshop</span>';
 		echo'<span class="flex row" style="gap:0.5vh;">';
 			if (count($workshopStickers)>0) {
-				echo'<input type="text" id=PackageName value="'.date("Y-m").'" autocomplete="off" />';
+				if (isset($_COOKIE['filteredFolder'])) {
+					$filteredFolder = $_COOKIE['filteredFolder'];
+					$folderName = basename($filteredFolder);
+					$ownerNameFile = '.owner/name.txt';
+					if (file_exists($ownerNameFile)) {
+						$ownerName = trim(file_get_contents($ownerNameFile));
+					}
+					if ($ownerName && str_starts_with($folderName, strtolower($ownerName).'.')) {
+						$prefixLength = strlen($ownerName) + 1;
+						$folderName = substr($folderName, $prefixLength);
+					}
+					if (str_starts_with($folderName, "_")) $folderName = substr($folderName, 1);
+					echo'<input type="text" id=PackageName value="'.$folderName.'" autocomplete="off" />';
+				}
+				else {
+					echo'<input type="text" id=PackageName value="'.date("Y-m").'" autocomplete="off" />';
+				}
 				echo'<button id=packageworkshop class="emoji" title="Move Into Package" onclick="post(\'MoveIntoPackage\', document.getElementById(\'PackageName\').value)">📦</button>';
 				echo'<button id=privatepackageworkshop class="emoji" title="Move Into Private Package" onclick="post(\'MoveIntoPrivatePackage\', document.getElementById(\'PackageName\').value)"><span class="subicon">🔒</span>📦</button>';
 				echo'<button id=clearworkshop class="emoji" title="Clear Workshop" onclick="post(\'Clear\', \'Workshop\')">🧽</button>';

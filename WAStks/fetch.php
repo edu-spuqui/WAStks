@@ -158,6 +158,7 @@ function getStickerInfo($pathfilename) {
 		$pair = explode(":", $line);
 		if (!isset($stk['FileSize'])) if ($pair[0]=='  File size') $stk['FileSize']=intval(trim($pair[1]));
 		if (!isset($stk['hasEXIF'])) if ($pair[0]=='  EXIF') $stk['hasEXIF']=intval(trim($pair[1]));
+		if (!isset($stk['Animation'])) if ($pair[0]=='  Animation') $stk['Animation']=intval(trim($pair[1]));
 		if (!isset($stk['CanvasSize'])) {
 			if (str_starts_with($pair[0],'  Canvas size ')) {
 				$stk['CanvasSize']=substr($pair[0],14);
@@ -301,18 +302,27 @@ function renderExifForm($filename) {
 		} else $originPackName = $folderName;
 	}
     $packName = $exif['sticker-pack-name'] ?? $originPackName;
-    $publisher = $exif['sticker-pack-publisher'] ?? $defaultPublisher;
+    $publisher = $exif['sticker-pack-publisher'] ?? "";
+	$audioFile = $sticker['audioFile'] ?? (file_exists('workshop/'.$filename.'.aac') ? 'workshop/'.$filename.'.aac' : '');
     
     /* 1. The "Core 6": Always show these, even if empty */
     $standardKeys = [
-        'accessibility-text',
         'sticker-pack-name',
         'sticker-pack-publisher',
-        'sticker-pack-id',
+        'accessibility-text',
+        'sticker-pack-id'/*,
         'android-app-store-link',
-        'ios-app-store-link'
+        'ios-app-store-link',
+		'is-from-sticker-maker',
+		'sticker-maker-source-type',
+		'sound-sha256'*/
     ];
 
+	if (!empty($audioFile)) {
+		$standardKeys[] = 'sound-sha256';
+		$soundSha256 = base64_encode(hash_file('sha256', $audioFile, true));
+	}
+	
     /* 2. Keys handled elsewhere in the UI (Hero section) */
     $uiHandledKeys = ['emojis'];
 
@@ -321,7 +331,8 @@ function renderExifForm($filename) {
             echo '<input type="hidden" id="SignatureFor" value="'.$filename.'">';
 			echo '<input type="hidden" id="origin-'.$filename.'" value="'.htmlspecialchars($originPath).'">';
 			echo '<input type="hidden" id="default-pub-'.$filename.'" value="'.htmlspecialchars($defaultPublisher).'">';
-            echo '<button type="button" class="sign-close-btn" title="Close Editor" onclick="toggleSignature(\'\')">✕</button>';
+            if (isset($soundSha256)) echo '<input type="hidden" id="sound-sha256-'.$filename.'" value="'.htmlspecialchars($soundSha256).'">';
+			echo '<button type="button" class="sign-close-btn" title="Close Editor" onclick="toggleSignature(\'\')">✕</button>';
 
             /* HERO SECTION (Image + Emoji Slots) */
             echo '<div id="sign-hero">';
@@ -335,7 +346,7 @@ function renderExifForm($filename) {
                 echo '</div>';
                 
                 echo '<div id="sign-hero-image" style="text-align:center;">';
-                    echo '<img src="'.$path.'" id="sign-sticker-preview" style="height: calc(1.8 * var(--cardHeight)); width: auto; max-width: 50vw; object-fit: contain;">';
+                    echo '<img src="'.$path.'" id="sign-sticker-preview" style="height: calc(3 * var(--cardHeight)); width: auto; max-height: 23.4vh; object-fit: contain;">';
                 echo '</div>';
 
                 echo '<div class="signEmojis">';
@@ -347,12 +358,13 @@ function renderExifForm($filename) {
                 echo '</div>';
             echo '</div>';
 			echo '<div class="wa-metadata-title" style="text-align:center;">';
-				echo '<span id="preview-pack">'.htmlspecialchars($packName).'</span>';
+				if (!empty($packName)) echo '<span id="preview-pack">'.htmlspecialchars($packName).'</span>';
 				if (!empty($packName) && !empty($publisher)) { echo '<span> • </span>'; }
-				echo '<span id="preview-pub">'.htmlspecialchars($publisher).'</span>';
+				if (!empty($publisher)) echo '<span id="preview-pub">'.htmlspecialchars($publisher).'</span>';
+				if (empty($packName) && empty($publisher) && ($exif['is-from-sticker-maker'])==1) { echo '<span style="opacity:0.6;">WhatsApp Sticker Maker</span>'; }
 			echo '</div>';
 
-            echo '<hr class="workshop-divider" style="opacity:0.1; margin: 1vh 0;">';
+            echo '<hr class="workshop-divider" style="width:84%; opacity:0.1;">';
 
             /* ACTIONS */
             echo '<div class="wa-action-list">';
@@ -367,7 +379,7 @@ function renderExifForm($filename) {
                 foreach ($standardKeys as $key) {
                     $val = $exif[$key] ?? '';
                     echo '<div class="EXIF-key">';
-                        echo '<label>'.strtoupper(str_replace('-', ' ', $key)).'</label>';
+                        echo '<label>'.$key.'</label>';
                         echo '<input type="text" name="exif_data['.$key.']" value="'.htmlspecialchars($val).'">';
                     echo '</div>';
                 }
@@ -381,7 +393,7 @@ function renderExifForm($filename) {
                     if (empty($value) && $value !== "0") continue;
 
                     echo '<div class="EXIF-key">';
-                        echo '<label>'.strtoupper(str_replace('-', ' ', $key)).'</label>';
+                        echo '<label>'.$key.'</label>';
                         $displayVal = is_array($value) ? implode(',', $value) : $value;
                         echo '<input type="text" name="exif_data['.$key.']" value="'.htmlspecialchars($displayVal).'">';
                     echo '</div>';
@@ -443,6 +455,43 @@ function systemMsg($msg) {
 		echo '</div>';
 	echo '</div>';
 }
+function convertWebpToPng($webpPath, $pngOutPath, $framemapEntry = null, $fallbackCanvasSize = null) {
+	$filters = ['format=rgba'];
+
+	// Determine canvas dimensions if provided (e.g., "640 x 480" or "512 x 512")
+	$canvasW = 0;
+	$canvasH = 0;
+	if (!empty($fallbackCanvasSize) && preg_match('/^\s*(\d+)\s*x\s*(\d+)\s*$/i', $fallbackCanvasSize, $m)) {
+		$canvasW = (int)$m[1];
+		$canvasH = (int)$m[2];
+	}
+
+	// Parse framemap entry if present (e.g., "56+74+1" or "56+74+1-b")
+	if (!empty($framemapEntry)) {
+		$cleanEntry = trim(preg_replace('/-b$/i', '', trim($framemapEntry)));
+		$parts = explode('+', $cleanEntry);
+		if (count($parts) >= 2 && is_numeric($parts[0]) && is_numeric($parts[1])) {
+			$ox = max(0, (int)$parts[0]);
+			$oy = max(0, (int)$parts[1]);
+
+			// Expand to at least canvas size and ox/oy + current frame size
+			$wExpr = $canvasW > 0 ? "max(iw,max({$canvasW},{$ox}+iw))" : "max(iw,{$ox}+iw)";
+			$hExpr = $canvasH > 0 ? "max(ih,max({$canvasH},{$oy}+ih))" : "max(ih,{$oy}+ih)";
+			$filters[] = "pad=w='{$wExpr}':h='{$hExpr}':x={$ox}:y={$oy}:color=black@0";
+		}
+	}
+
+	// Pad non-square frames to a square with transparent borders before resizing to 512x512
+	$filters[] = "pad=w='max(iw,ih)':h='max(iw,ih)':x='(ow-iw)/2':y='(oh-ih)/2':color=black@0";
+	$filters[] = "scale=512:512:flags=lanczos,format=rgba";
+
+	$vf = implode(',', $filters);
+	$cmd = 'ffmpeg -y -i "' . $webpPath . '" -vf "' . $vf . '" -frames:v 1 -pix_fmt rgba "' . $pngOutPath . '" 2>&1';
+	shell_exec($cmd);
+
+	return file_exists($pngOutPath);
+}
+
 if (!function_exists('cdate_asc')) {function cdate_asc($element1, $element2)	{ return filectime($element1) <=> filectime($element2);	}	}
 if (!function_exists('cdate_desc')) {function cdate_desc($element1, $element2)	{ return filectime($element2) <=> filectime($element1);	}	}
 if (!function_exists('mdate_asc')) {function mdate_asc($element1, $element2)	{ return filemtime($element1) <=> filemtime($element2);	}	}
@@ -747,7 +796,7 @@ echo'<div id=serverChat>';
 			if (!empty($FFD)) $FrameCount--;
 			if ($first=='last') {
 				for($j=2;$j<=$FrameCount;$j++) {
-					$currIndex = ($j-1);
+					$currIndex = ($j-2);
 					if ( strlen($currIndex) < strlen($FrameCount) ) {
 						$diffIndex = strlen($FrameCount) - strlen($currIndex);
 						for ($k=1;$k<=$diffIndex;$k++) {
@@ -756,7 +805,8 @@ echo'<div id=serverChat>';
 					}
 					shell_exec('webpmux -get frame '.$j.' "workshop/'.$filename.'.webp" -o "temp/webp/'.$filename.$currIndex.'.webp"');
 				}
-				shell_exec('webpmux -get frame 1 "workshop/'.$filename.'.webp" -o "temp/webp/'.$filename.$FrameCount.'.webp"');
+				$lastFrame = $FrameCount-1;
+				shell_exec('webpmux -get frame 1 "workshop/'.$filename.'.webp" -o "temp/webp/'.$filename.$lastFrame.'.webp"');
 				$cmdout = 'Disassembled '.$filename.' into '.$FrameCount.' frames';
 			} else {
 				$webpinfoString = shell_exec('webpinfo "workshop/'.$filename.'.webp"');
@@ -785,7 +835,7 @@ echo'<div id=serverChat>';
 				}
 				
 				for($j=1;$j<=$FrameCount;$j++) {
-					$currIndex = ($j);
+					$currIndex = ($j-1);
 					if ( strlen($currIndex) < strlen($FrameCount) ) {
 						$diffIndex = strlen($FrameCount) - strlen($currIndex);
 						for ($k=1;$k<=$diffIndex;$k++) {
@@ -797,18 +847,21 @@ echo'<div id=serverChat>';
 				$cmdout = 'Disassembled '.$filename.' into '.$FrameCount.' frames';
 				
 				if (isset($framemap)) {
+					$hasOffset = false;
 					$handle = fopen('workshop/'.$filename.'_framemap.txt','w');
 					forEach ($framemap as $fields) {
 						if ($fields!='0+0+1'.PHP_EOL) {
-							fwrite($handle,$fields);
+							$hasOffset = true;
 						}
+						fwrite($handle,$fields);
 					}
 					fclose($handle);
 
-					if (filesize('workshop/'.$filename.'_framemap.txt')>0) {
+					if ($hasOffset) {
 						$cmdout = 'Disassembled '.$filename.' into '.$FrameCount.' frames and saved framemap';
 					} else {
 						unlink('workshop/'.$filename.'_framemap.txt');
+						$cmdout = 'Disassembled '.$filename.' into '.$FrameCount.' frames';
 					}
 				}
 			}
@@ -991,27 +1044,50 @@ echo'<div id=serverChat>';
 		}
 		if (isset($_POST['BackToPng'])) {
 			$SeqName = $_POST['BackToPng'];
-			
-			$SeqFiles = glob('temp/webp/'.$SeqName.'*.webp');
-			if (count($SeqFiles)==1) {
-				// Static Sticker
-				$webp = pathinfo($SeqFiles[0]);
-				$cmd = shell_exec('dwebp "temp/webp/'.$webp['basename'].'" -o "temp/png/'.$webp['filename'].'.png"');
-				replyUp('Success!', $_POST['reqID'] ?? '');
-				serverMsg('Static Sticker reverted to PNG '.$cmd, '');
-			} else {
-				// Animated Sticker
-				forEach($SeqFiles as $webp) {
-					$webpbase = basename($webp);
-					$webpfile = basename($webpbase, '.webp');
-					shell_exec('dwebp "temp/webp/'.$webpbase.'" -o "temp/png/'.$webpfile.'.png"');
+
+			$framemap = [];
+			$framemapPath = 'workshop/' . $SeqName . '_framemap.txt';
+			if (file_exists($framemapPath)) {
+				$rawLines = explode("\n", file_get_contents($framemapPath));
+				foreach ($rawLines as $line) {
+					$trimmed = trim($line);
+					if ($trimmed !== '') {
+						$framemap[] = $trimmed;
+					}
 				}
-				replyUp('Success!', $_POST['reqID'] ?? '');
-				serverMsg(count($SeqFiles).' WebP images were converted to PNG.', '');
 			}
-			echo'<div id=imgseq>';
+
+			$canvasSize = null;
+			$workshopWebp = 'workshop/' . $SeqName . '.webp';
+			if (file_exists($workshopWebp)) {
+				$info = getStickerInfo($workshopWebp);
+				$canvasSize = $info['CanvasSize'] ?? null;
+			}
+
+			$SeqFiles = glob('temp/webp/' . $SeqName . '*.webp');
+			if (count($SeqFiles)) {
+				if (count($SeqFiles) > 1) {
+					// Animated Sticker
+					foreach ($SeqFiles as $idx => $webp) {
+						$webpbase = basename($webp);
+						$webpfile = basename($webpbase, '.webp');
+						$outPng = 'temp/png/' . $webpfile . '.png';
+						convertWebpToPng('temp/webp/' . $webpbase, $outPng, $framemap[$idx] ?? null, $canvasSize);
+					}
+					replyUp('Success!', $_POST['reqID'] ?? '');
+					serverMsg(count($SeqFiles) . ' WebP images were converted to PNG.', '');
+				}
+			} else {
+				// Static Sticker in Workshop
+				$outPng = 'temp/png/' . $SeqName . '.png';
+				$cmd = convertWebpToPng($workshopWebp, $outPng, $framemap[0] ?? null, $canvasSize);
+				replyUp('Success!', $_POST['reqID'] ?? '');
+				serverMsg('Static Sticker reverted to PNG ' . ($cmd ? '' : '(failed)'), '');
+			}
+
+			echo '<div id=imgseq>';
 				include 'imgseq.php';
-			echo'</div>';
+			echo '</div>';
 		}
 		if (isset($_POST['Convert2WebP'])) {
 			$SeqName = $_POST['Convert2WebP'];
@@ -1092,6 +1168,29 @@ echo'<div id=serverChat>';
 				$framemapstring = file_get_contents('workshop/'.$sequence.'_framemap.txt');
 				$framemap = explode("\n",$framemapstring);
 				unset($framemap[count($framemap)-1]);
+				// Ignore framemap if the current WebP frames are already standardized to 512x512
+				$needsFramemap = false;
+				foreach ($frames as $idx => $framePath) {
+					$mapLine = trim($framemap[$idx] ?? '');
+					$sizeInfo = @getimagesize($framePath);
+					$fw = $sizeInfo[0] ?? 0;
+					$fh = $sizeInfo[1] ?? 0;
+
+					// If a frame has a non-zero offset and is smaller than 512 on its axis, framemap is still needed
+					if ($mapLine !== '' && !str_starts_with($mapLine, '0+0+')) {
+						if ($fw < 512 || $fh < 512) {
+							$needsFramemap = true;
+							break;
+						}
+					} else if ($fw > 0 && $fh > 0 && ($fw !== 512 || $fh !== 512)) {
+						$needsFramemap = true;
+						break;
+					}
+				}
+
+				if (!$needsFramemap) {
+					unset($framemap);
+				}				
 			}
 
 			$muxcmd='';
@@ -1187,8 +1286,14 @@ echo'<div id=serverChat>';
 			}
 			$trayPathTmp = 'workshop/_tray.webp';
 			$trayPath = 'workshop/_tray.png';
-			shell_exec("webpmux -get frame 1 \"workshop/$filename.webp\" -o $trayPathTmp 2>&1");
-			$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+			$stickerPath = 'workshop/'.$filename.'.webp';
+			$sticker = getStickerInfo($stickerPath);
+			if ($sticker['Animation']==1) {
+				shell_exec("webpmux -get frame 1 $stickerPath -o $trayPathTmp 2>&1");
+				$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+			} else {
+				$trayCreation = shell_exec("dwebp $stickerPath -resize 96 96 -o $trayPath 2>&1");
+			}
 			replyUp($trayCreation, $_POST['reqID']);
 			if (file_exists($trayPath)) {
 				if (file_exists($trayPathTmp)) unlink($trayPathTmp);
@@ -1276,11 +1381,16 @@ echo'<div id=serverChat>';
 			
 			$trayPath = $targetDir.'/_tray.png';
 			if (!file_exists($trayPath)) {
-				$firstSticker = $targetDir.'/'.basename($stickers[0]);
+				$firstStickerPath = $targetDir.'/'.basename($stickers[0]);
 				$trayPathTmp = $targetDir.'/_tray.webp';
-				shell_exec("webpmux -get frame 1 $firstSticker -o $trayPathTmp 2>&1");
-				$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
-				// serverMsg($trayCreation, $_POST['reqID']);
+				$firstSticker = getStickerInfo($firstStickerPath);
+				if ($firstSticker['Animation']==1) {
+					shell_exec("webpmux -get frame 1 $firstStickerPath -o $trayPathTmp 2>&1");
+					$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+				} else {
+					$trayCreation = shell_exec("dwebp $firstStickerPath -resize 96 96 -o $trayPath 2>&1");
+				}
+				serverMsg($trayCreation, $_POST['reqID']);
 				if (file_exists($trayPath)) {
 					if (file_exists($trayPathTmp)) {
 						unlink($trayPathTmp);
@@ -1352,11 +1462,16 @@ echo'<div id=serverChat>';
 			
 			$trayPath = $targetDir.'/_tray.png';
 			if (!file_exists($trayPath)) {
-				$firstSticker = $targetDir.'/'.basename($stickers[0]);
+				$firstStickerPath = $targetDir.'/'.basename($stickers[0]);
 				$trayPathTmp = $targetDir.'/_tray.webp';
-				shell_exec("webpmux -get frame 1 $firstSticker -o $trayPathTmp 2>&1");
-				$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
-				// serverMsg($trayCreation, $_POST['reqID']);
+				$firstSticker = getStickerInfo($firstStickerPath);
+				if ($firstSticker['Animation']==1) {
+					shell_exec("webpmux -get frame 1 $firstStickerPath -o $trayPathTmp 2>&1");
+					$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+				} else {
+					$trayCreation = shell_exec("dwebp $firstStickerPath -resize 96 96 -o $trayPath 2>&1");
+				}
+				serverMsg($trayCreation, $_POST['reqID']);
 				if (file_exists($trayPath)) {
 					if (file_exists($trayPathTmp)) {
 						unlink($trayPathTmp);
@@ -1402,9 +1517,13 @@ echo'<div id=serverChat>';
 						if (file_exists($oldSourceAudio)) unlink($oldSourceAudio);
 						if (file_exists('workshop/'.$filename.'.aac'))
 							copy('workshop/'.$filename.'.aac', $newSourceAudio);
-						if (copy('workshop/'.$filename.'.webp', $newSource))
-							replyUp('Updated '.$newSource, $_POST['reqID']);
-						else
+						if (copy('workshop/'.$filename.'.webp', $newSource)) {
+							if (file_put_contents($sourcePath, $newSource) !== false) {
+								replyUp('Updated '.$newSource, $_POST['reqID']);
+							} else {
+								replyDown('Updated '.$newSource.', but failed to update '.$sourcePath, $_POST['reqID']);
+							}
+						} else
 							replyDown('Failed to update '.$newSource, $_POST['reqID']);
 					}
 				}
@@ -1456,19 +1575,29 @@ echo'<div id=serverChat>';
 						$package[$i]['privacy_policy_website']="https://edu-spuqui.github.io/WAStks/privacy-policy.html";
 						$package[$i]['license_agreement_website']="";
 					}
-					$package[$i]['animated_sticker_pack']=true;
-					$package[$i]['stickers']=array();
-
 					$publicfiles = glob('packs/'.$folder.'/*.webp');
 					sort($publicfiles);
+					$firstStickerPath = $publicfiles[0];
+					$firstSticker = getStickerInfo($firstStickerPath);
+					if ($firstSticker['Animation']==1) {
+						$package[$i]['animated_sticker_pack']=true;
+					} else {
+						$package[$i]['animated_sticker_pack']=false;
+					}
+					
+					$package[$i]['stickers']=array();
+					
 					if (!file_exists($stickerpack.'/_tray.png')) {
-						$firstSticker = $publicfiles[0];
 						$trayPathTmp = $stickerpack.'/_tray.webp';
 						$trayPath = $stickerpack.'/_tray.png';
 						
-						// Extract first frame using your existing libwebp requirement
-						shell_exec("webpmux -get frame 1 $firstSticker -o $trayPathTmp 2>&1");
-						$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+						if ($firstSticker['Animation']==1) {
+							shell_exec("webpmux -get frame 1 $firstStickerPath -o $trayPathTmp 2>&1");
+							$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+						}
+						else {
+							$trayCreation = shell_exec("dwebp $firstStickerPath -resize 96 96 -o $trayPath 2>&1");
+						}
 						serverMsg($trayCreation, $_POST['reqID']);
 
 						if (file_exists($trayPath)) {
@@ -1493,7 +1622,28 @@ echo'<div id=serverChat>';
 									serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
 								}
 							} else {
-								serverMsg($folder."/".$stkbasename." excluded due to non-compliance: ".$meta[$stkfilename]['noncompliancereason'], "");
+								// serverMsg($folder."/".$stkbasename." excluded due to non-compliance: ".$meta[$stkfilename]['noncompliancereason'], "");
+								if (checkStickerCompliance($stk)) {
+									if (!empty($emojis)) {
+										$package[$i]['stickers'][] = array(
+											'image_file' => $stkbasename,
+											'emojis' => $emojis,
+											'accessibility_text' => $stkfilename.' in '.$folderWithoutPrefix
+										);
+									} else {
+										serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
+									}
+								} else {
+									$stkinfo = getStickerInfo($stk);
+									if ($stkinfo['CanvasSize']!="512 x 512")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in Canvas Size: ".$stkinfo['CanvasSize'], "");
+									if ($stkinfo['FileSize']>"512000")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in File Size: ".$stkinfo['FileSize'], "");
+									if ($stkinfo['TotalDuration']>"10000")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in Total Duration: ".$stkinfo['TotalDuration'], "");
+									if (empty($emojis))
+										serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
+								}
 							}
 						} else {
 							if (checkStickerCompliance($stk)) {
@@ -1564,19 +1714,28 @@ echo'<div id=serverChat>';
 						$package[$i]['privacy_policy_website']="https://edu-spuqui.github.io/WAStks/privacy-policy.html";
 						$package[$i]['license_agreement_website']="";
 					}
-					$package[$i]['animated_sticker_pack']=true;
-					$package[$i]['stickers']=array();
-
+					
 					$privatefiles = glob('privatepacks/'.$folder.'/*.webp');
 					sort($privatefiles);
+					$firstStickerPath = $privatefiles[0];
+					$firstSticker = getStickerInfo($firstStickerPath);
+					if ($firstSticker['Animation']==1) {
+						$package[$i]['animated_sticker_pack']=true;
+					} else {
+						$package[$i]['animated_sticker_pack']=false;
+					}
+					$package[$i]['stickers']=array();
+
 					if (!file_exists($stickerpack.'/_tray.png')) {
-						$firstSticker = $privatefiles[0];
 						$trayPathTmp = $stickerpack.'/_tray.webp';
 						$trayPath = $stickerpack.'/_tray.png';
-						
-						// Extract first frame using your existing libwebp requirement
-						shell_exec("webpmux -get frame 1 $firstSticker -o $trayPathTmp 2>&1");
-						$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+						if ($firstSticker['Animation']==1) {
+							shell_exec("webpmux -get frame 1 $firstStickerPath -o $trayPathTmp 2>&1");
+							$trayCreation = shell_exec("dwebp $trayPathTmp -resize 96 96 -o $trayPath 2>&1");
+						}
+						else {
+							$trayCreation = shell_exec("dwebp $firstStickerPath -resize 96 96 -o $trayPath 2>&1");
+						}
 						serverMsg($trayCreation, $_POST['reqID']);
 
 						if (file_exists($trayPath)) {
@@ -1601,7 +1760,28 @@ echo'<div id=serverChat>';
 									serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
 								}
 							} else {
-								serverMsg($folder."/".$stkbasename." excluded due to non-compliance: ".$meta[$stkfilename]['noncompliancereason'], "");
+								// serverMsg($folder."/".$stkbasename." excluded due to non-compliance: ".$meta[$stkfilename]['noncompliancereason'], "");
+								if (checkStickerCompliance($stk)) {
+									if (!empty($emojis)) {
+										$package[$i]['stickers'][] = array(
+											'image_file' => $stkbasename,
+											'emojis' => $emojis,
+											'accessibility_text' => $stkfilename.' in '.$folderWithoutPrefix
+										);
+									} else {
+										serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
+									}
+								} else {
+									$stkinfo = getStickerInfo($stk);
+									if ($stkinfo['CanvasSize']!="512 x 512")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in Canvas Size: ".$stkinfo['CanvasSize'], "");
+									if ($stkinfo['FileSize']>"512000")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in File Size: ".$stkinfo['FileSize'], "");
+									if ($stkinfo['TotalDuration']>"10000")
+										serverMsg($folder."/".$stkbasename." excluded due to non-compliance in Total Duration: ".$stkinfo['TotalDuration'], "");
+									if (empty($emojis))
+										serverMsg($folder."/".$stkbasename." excluded due to lack of emojis.", "");
+								}
 							}
 						} else {
 							if (checkStickerCompliance($stk)) {

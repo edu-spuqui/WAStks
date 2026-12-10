@@ -493,7 +493,7 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 					flex-shrink:		0;
 }
 #workshop-content {	grid:				1fr / 1fr;
-					height:				28vh;
+					height:				28.1vh;
 					display:			grid;
 					align-items:		start;
 					justify-content:	end;
@@ -504,7 +504,8 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 					flex-shrink:		0;
 					position:			relative;
 }
-.workshopCard {		height:				27.5vh;
+.workshopCard {		height:				27.9vh;
+					box-sizing:			border-box;
 					width:				100%;
 					display:			flex;
 					font-size:			2.2vh;
@@ -1047,25 +1048,6 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 	/*pointer-events: auto; /* Explicitly keep clicks alive */
     will-change: transform; /* Moves the image to its own GPU layer for smoother grid scrolling */
 }
-.has-children-indicator {
-    position: relative;
-}
-.has-children-indicator::after {
-    content: '➕';
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    font-size: 12px;
-    color: #555;
-    width: 16px;
-    height: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    pointer-events: none;
-	text-shadow: 1px 1px 0px rgba(var(--color),0.6);
-}
 
 .folderButton {		height:				4.6vh;
 					width:				4.6vh;
@@ -1235,6 +1217,7 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 }
 
 /*	Scrollbars	*/
+#videoEditorModalContent::-webkit-scrollbar,
 #imgseq-content::-webkit-scrollbar,
 #signForm::-webkit-scrollbar,
 #emojis::-webkit-scrollbar,
@@ -1248,7 +1231,9 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 	height:				0vh;
 }
 
+#videoEditorModalContent::-webkit-scrollbar-thumb,
 #imgseq-content::-webkit-scrollbar-thumb,
+#signForm::-webkit-scrollbar-thumb,
 #emojis::-webkit-scrollbar-thumb,
 #serverChat::-webkit-scrollbar-thumb,
 #owner-login-content::-webkit-scrollbar-thumb,
@@ -1257,10 +1242,6 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 #allFolders::-webkit-scrollbar-thumb,
 #allStickers::-webkit-scrollbar-thumb {
 	background-color:	rgba(var(--custom-green),0.7);
-}
-
-#signForm::-webkit-scrollbar-thumb {
-	background-color:	rgba(var(--background-input),0.5);
 }
 
 #workshopOverlay {			display: none;
@@ -1304,7 +1285,7 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 #signForm:empty {display:none;}
 #signForm {
     pointer-events: auto;
-    max-width: 440px;
+    max-width: 560px;
     width: 100%;
     background: rgba(var(--background-sysinput), 1);
     border-radius: 3vh 3vh 0 0; /* Rounded top corners only */
@@ -1314,7 +1295,7 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
     display: flex;
     flex-direction: column;
     /*max-height:	calc( 5*var(--cardHeight) + 9vh );*/
-    max-height:	50vh;
+    max-height:	56vh;
     overflow-y: auto;
 	border-radius:	3vmin 3vmin 0 0;
 	font-family: custom;
@@ -1330,7 +1311,7 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
     height: calc(1.8*var(--cardHeight));
     width: auto;
     object-fit: contain;
-
+	max-height: 23.4vh;
 }
 #sign-public-meta {
     width: 100%;
@@ -1358,22 +1339,22 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 .wa-action-row {
     display: flex;
     align-items: center;
-    padding: 1.8vh 3vw;
-    gap: 2vw;
+    padding: 1.5vh 3vw;
+    gap: 1.5vmax;
     cursor: pointer;
     transition: background 0.2s;
+	margin-left: 1.5vmax;
 }
 .wa-action-row:active {
     background: rgba(var(--color), 0.1);
 }
 .wa-action-row .icon {
-    font-size: 2.5vh;
-    width: 4vh;
+    font-size: 2.4vh;
+    width: 3vh;
     text-align: center;
-    opacity: 0.7;
 }
 .wa-action-row .label {
-    font-size: 2.1vh;
+    font-size: 2vh;
     flex-grow: 1;
 }
 /* Style the Emoji Inputs to look like Rounded Buttons */
@@ -1402,13 +1383,12 @@ a:visited { 		color:				rgba(var(--custom-green), 1); }
 
 /* 3. Metadata Entry Styling */
 .EXIF-key {
-    margin-bottom: 1.5vh;
+    margin-bottom: 0.5vh;
 }
 .EXIF-key label {
     display: block;
-    font-size: 1.3vh;
+    font-size: 1.4vh;
     font-weight: 600;
-    text-transform: uppercase;
     color: rgba(var(--color), 0.5); /* Faded look for labels */
     margin-bottom: 0.4vh;
 }

@@ -6,7 +6,7 @@
 	<title>WAStks</title>
 	<link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
 	<link rel="stylesheet" href="WATheme.css">
-	<link rel="stylesheet" href="WAStks.css?v=2026111201">
+	<link rel="stylesheet" href="WAStks.css?v=20261129">
 </head>
 <body>
 <audio id=audioPlayer></audio>
@@ -73,7 +73,7 @@
 			</div>
 		</section>
 
-		<section id=workshopPage class="page" ondrop="dropHandlerWorkshop(event);" ondragover="dragOverHandler(event);">
+		<section id=workshopPage class="page hide" ondrop="dropHandlerWorkshop(event);" ondragover="dragOverHandler(event);">
 			<div id=workshop></div>
 		</section>
 		
@@ -91,11 +91,13 @@
 			<button id=language title="Language" onclick="toggleLanguage()">🇺🇸</button>
 			<button id=docsMenu title="Media Menu" disabled onclick=""><img width="32px" src="assets/attachment-icon.png"></button>
 			<button id=cameraTog title="Scan QR code" onclick="toggleScanner()"><img width="32px" src="assets/camera-icon.png"></button>
+			<!-- Hidden file picker dedicated to video selection -->
+			<input type="file" id="videoFileInput" accept="video/*" style="display: none;" onchange="handleVideoSelected(event)">
 		</div>
 		<button id=sendBtn class="wa-green-bg" onclick="sendMessage()">▷</button>
 	</div>
 	
-	<div id=stickers style="display:block;">
+	<div id=stickers style="display:none;">
 		<div id=stickerMenu>
 			<button id=stickerSearchTog class="topBarSmallButton" title="Search Stickers" onclick="toggleSearch();">🔍</button>
 			<input type=text id=stickerPackName title="Package Name"></input>
@@ -120,6 +122,6 @@
 	</div>
 	
 </div>
-<script src="WAStks.js?v=2026111202"></script>
+<script src="WAStks.js?v=20261210"></script>
 <script src="jsQR.js"></script>
 </body></html>

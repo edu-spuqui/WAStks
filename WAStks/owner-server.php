@@ -34,7 +34,9 @@ echo'<div id=owner-server-content>';
 
 	if (php_uname('s') == 'Windows NT')		$foldsep = "\\";
 	else									$foldsep = "/";
+
 	require 'qrcode.php';
+
 	/*	Functions	*/
 	function genQRcode($link) {
 		$generator = new QRCode($link);
@@ -254,6 +256,36 @@ echo'<div id=owner-server-content>';
 
 		return 'idle';
 	}
+	function getAvailableVideos() {
+		$searchDirs = [
+			__DIR__ . '/WA-Media/WhatsApp Video/',
+			__DIR__ . '/User-Media/Videos/'
+		];
+		
+		$videos = [];
+		$allowedExtensions = ['mp4', 'mkv', 'mov', 'webm', 'm4v'];
+
+		foreach ($searchDirs as $dir) {
+			if (is_dir($dir)) {
+				// Recursive or flat scan — let's check files
+				$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS));
+				foreach ($iterator as $file) {
+					$ext = strtolower($file->getExtension());
+					if (in_array($ext, $allowedExtensions)) {
+						$absolutePath = $file->getPathname();
+						// Generate a server-relative path to pass to our player/FFmpeg
+						$relativePath = str_replace(__DIR__ . '/', '', $absolutePath);
+						$videos[] = [
+							'name' => $file->getFilename(),
+							'path' => $relativePath,
+							'size' => round($file->getSize() / (1024 * 1024), 2) . ' MB'
+						];
+					}
+				}
+			}
+		}
+		return $videos;
+	}
 
 	if (isset($_COOKIE['privateVisibility'])) 	$privateVisibility = $_COOKIE['privateVisibility'];
 	else										$privateVisibility = 'show';
@@ -280,14 +312,14 @@ echo'<div id=owner-server-content>';
 
 		foreach($allFolders as $folderpath => $count) {
 			$foldername = basename($folderpath);
-			if ( !str_starts_with($foldername, '_') && !str_starts_with($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
+			if ( !str_starts_with($foldername, '_') && !str_contains($folderpath, 'private') && !str_starts_with($folderpath, 'WA-Media')) {
 				$publicFolders[$folderpath] = $count;
 			}
 		}
 		foreach($allStickers as $stk) {
 			$folderpath = $stk['dirname'];
 			$foldername = basename($folderpath);
-			if ( !str_starts_with($foldername, '_') && !str_starts_with($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
+			if ( !str_starts_with($foldername, '_') && !str_contains($folderpath, 'private') && !str_starts_with($folderpath, 'WA-Media')) {
 				$publicStickers[] = $stk;
 			}
 		}
@@ -325,14 +357,14 @@ echo'<div id=owner-server-content>';
 
 		foreach($allFolders as $folderpath => $count) {
 			$foldername = basename($folderpath);
-			if ( !str_starts_with($foldername, '_') && !str_starts_with($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
+			if ( !str_starts_with($foldername, '_') && !str_contains($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
 				$publicFolders[$folderpath] = $count;
 			}
 		}
 		foreach($allStickers as $stk) {
 			$folderpath = $stk['dirname'];
 			$foldername = basename($folderpath);
-			if ( !str_starts_with($foldername, '_') && !str_starts_with($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
+			if ( !str_starts_with($foldername, '_') && !str_contains($folderpath, 'private')  && !str_starts_with($folderpath, 'WA-Media')) {
 				$publicStickers[] = $stk;
 			}
 		}
@@ -369,13 +401,129 @@ echo'<div id=owner-server-content>';
 		}
 	}
 
+	// <!-- Video Preview & Range Selection Panel -->
+	echo'<div id="videoEditorModal" style="display: none; position: fixed; top: 6.6vh; left: 0; width: 100%; height: 93.3vh; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">';
+		echo'<div id="videoEditorModalContent" style="background: #222; border-radius: 8px; padding: 8px; max-width: 550px; width: 96%; max-height: 93.3vh; height: 100%; overflow-y: auto; color: #fff; font-family: sans-serif;">';
+			
+			// <!-- Action Buttons -->
+			echo'<div style="display: flex; align-items: center; justify-content: space-between;">';
+				echo'<span style="min-width: 50%; text-align:center;">Select Range (<= 5s)</span>';
+				echo'<div style="display: flex; justify-content: flex-end; padding: 8px;">';
+					echo'<button onclick="closeVideoEditor()" style="padding: 8px 16px; cursor: pointer;">Cancel</button>';
+					echo'<button onclick="submitStickerSnippet()" id="processBtn" disabled style="padding: 8px 16px; cursor: pointer; background: #4caf50; color: white; border: none; border-radius: 4px;">Process Sticker</button>';
+				echo'</div>';
+			echo'</div>';
+			
+			// <!-- Video Preview Wrapper + Non-Interactable Visual Mask Overlay -->
+			echo'<div id="previewVideoWrapper" style="position: relative; width: 100%; max-height: 280px; background: #000; border-radius: 4px; overflow: hidden; display: flex; justify-content: center; align-items: center;">';
+				echo'<video id="previewVideo" controls playsinline style="width: 100%; max-height: 280px; display: block; background: #000;"></video>';
+				echo'<div id="videoPreviewMaskIndicator" style="display: none; position: absolute; pointer-events: none; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); box-sizing: border-box;"></div>';
+			echo'</div>';
+			
+			echo'<div id="mediaStatusMsg" role="status" aria-live="polite"></div>';
+
+			// <!-- Precision Frame Stepping Controls -->
+			echo'<div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">';
+				echo'<button onclick="stepSeconds(-1)" style="padding: 4px 8px; cursor: pointer;">◀ -1s</button>';
+				echo'<button onclick="stepFrames(-1)" style="padding: 4px 8px; cursor: pointer;">◀ -1f</button>';
+				echo'<button onclick="stepFrames(1)" style="padding: 4px 8px; cursor: pointer;">+1f ▶</button>';
+				echo'<button onclick="stepSeconds(1)" style="padding: 4px 8px; cursor: pointer;">+1s ▶</button>';
+			echo'</div>';
+
+			// <!-- Timing Info & Set Buttons -->
+			echo'<div style="display: flex; justify-content: space-between; align-items: center; background: #333; padding: 8px; border-radius: 4px;">';
+				echo'<div>';
+					echo'<button onclick="setStartTime()" style="cursor: pointer;">Set Start</button>';
+					echo'<div id="displayStartTime" style="margin-left: 8px; font-size: 0.9em; color: #ccc;">0.00s</div>';
+				echo'</div>';
+				echo'<div style="text-align: center;">';
+					echo'<div style="font-size: 0.8em; color: #aaa;">Duration (Max 5s)</div>';
+					echo'<div id="displayDuration" style="margin-top: 8px; font-weight: bold; font-size: 1em;">0.00s</div>';
+				echo'</div>';
+				echo'<div style="text-align: right;">';
+					echo'<button onclick="setEndTime()" style="cursor: pointer;">Set End</button>';
+					echo'<div id="displayEndTime" style="margin-right: 8px; font-size: 0.9em; color: #ccc;">0.00s</div>';
+				echo'</div>';
+			echo'</div>';
+
+			// <!-- Dedicated Interactive Framing Mask Stage & Mode Selection -->
+			echo'<div style="margin-top: 8px; background: #333; padding: 8px; border-radius: 4px;">';
+				echo'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">';
+					echo'<span style="font-size: 0.9em; color: #ccc;">Framing Mask &amp; Mode:</span>';
+					echo'<button type="button" onclick="captureFramingSnapshot()" style="padding: 4px 8px; cursor: pointer; font-size: 0.8em;">Use Current Frame</button>';
+				echo'</div>';
+
+				// <!-- Dedicated Canvas/Stage for Moving & Resizing Square Mask -->
+				echo'<div id="framingStageContainer" style="position: relative; width: 100%; height: 220px; background: #181818; border-radius: 4px; overflow: hidden; display: flex; justify-content: center; align-items: center; user-select: none; touch-action: none;">';
+					echo'<div id="framingStageCanvas" style="position: relative; background: #000;">';
+						echo'<img id="framingSnapshotImg" alt="Framing reference frame" style="display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none;">';
+						echo'<div id="framingMaskBox" style="position: absolute; top: 0; left: 0; width: 100px; height: 100px; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); box-sizing: border-box; cursor: move;">';
+							echo'<span data-resize="nw" style="position: absolute; top: -5px; left: -5px; width: 10px; height: 10px; background: #fff; cursor: nwse-resize;"></span>';
+							echo'<span data-resize="ne" style="position: absolute; top: -5px; right: -5px; width: 10px; height: 10px; background: #fff; cursor: nesw-resize;"></span>';
+							echo'<span data-resize="sw" style="position: absolute; bottom: -5px; left: -5px; width: 10px; height: 10px; background: #fff; cursor: nesw-resize;"></span>';
+							echo'<span data-resize="se" style="position: absolute; bottom: -5px; right: -5px; width: 10px; height: 10px; background: #fff; cursor: nwse-resize;"></span>';
+						echo'</div>';
+					echo'</div>';
+				echo'</div>';
+
+				// <!-- Framing Mode Radios (Zoom default) -->
+				echo'<div style="margin-top: 8px; display: flex; justify-content: space-evenly;">';
+					echo'<label style="cursor: pointer;">';
+						echo'<input type="radio" name="framingMode" value="zoom" checked> Zoom (Crop to fill)';
+					echo'</label>';
+					echo'<label style="cursor: pointer;">';
+						echo'<input type="radio" name="framingMode" value="letterbox"> Letterbox (Fit with bars)';
+					echo'</label>';
+				echo'</div>';
+			echo'</div>';
+			
+			echo'<div style="display: flex; justify-content: space-evenly; align-items: center; margin-top: 8px;">';
+				// <!-- Export FPS selection -->
+				echo'<div style="background: #333; padding: 8px; border-radius: 4px;">';
+					echo'<label for="exportFpsSelect">FPS: </label>';
+					echo'<select id="exportFpsSelect">';
+						echo'<option value="original" selected>original</option>';
+						echo'<option value="30">30</option>';
+						echo'<option value="25">25</option>';
+						echo'<option value="24">24</option>';
+						echo'<option value="20">20</option>';
+						echo'<option value="16">16</option>';
+						echo'<option value="15">15</option>';
+						echo'<option value="12">12</option>';
+						echo'<option value="10">10</option>';
+						echo'<option value="8">8</option>';
+						echo'<option value="6">6</option>';
+						echo'<option value="4">4</option>';
+						echo'<option value="2">2</option>';
+						echo'<option value="1">1</option>';
+					echo'</select>';
+				echo'</div>';
+
+				// <!-- Exposure Option -->
+				echo'<div style="background: #333; padding: 8px; border-radius: 4px;">';
+					echo'<label for="exposureSlider">Exposure</label>';
+					echo'<input type="range" id="exposureSlider" min="0" max="2" step="0.05" value="0">';
+				echo'</div>';
+
+				// <!-- Color Key Option -->
+				echo'<div style="background: #333; padding: 8px; border-radius: 4px;">';
+					echo'<label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9em;">';
+						echo'<input type="checkbox" id="useColorKey" name="useColorKey" value="1">';
+						echo'<span>Color Key</span>';
+						echo'<input type="color" id="colorKeyHex" name="colorKeyHex" value="#00ff00" style="margin-left: auto; cursor: pointer; border: none; background: transparent;">';
+					echo'</label>';
+				echo'</div>';
+			echo'</div>';
+		echo'</div>';
+	echo'</div>';
+
 	echo'<table width="100%">';
 	echo'<tr>';
 	echo'<td>';
 	echo'<button onclick="post(\'Update\', \'Server\')"><span class="mediumButton">🔄</span> <span align=left>Update WAStks Server</span></button><br>';
 	echo'</td>';
 	echo'<td>';
-	echo'<button onclick="post(\'Prepare\', \'StickerPacks\')"><span class="mediumButton">📦</span> <span align=left>Prepare Sticker Packs</span></button><br>';
+	echo'<button onclick="post(\'Refresh\', \'Manifest\')"><span class="mediumButton">♻</span> <span align=left>Refresh Manifest</span></button><br>';
 	echo'</td>';
 	echo'</tr>';
 	echo'<tr>';
@@ -383,7 +531,15 @@ echo'<div id=owner-server-content>';
 	echo'<button onclick="indexMetadata()"><span class="mediumButton">📇</span> <span align=left>Index Metadata</span></button><br>';
 	echo'</td>';
 	echo'<td>';
+	echo'<button onclick="post(\'Prepare\', \'StickerPacks\')"><span class="mediumButton">📦</span> <span align=left>Prepare Sticker Packs</span></button><br>';
+	echo'</td>';
+	echo'</tr>';
+	echo'<tr>';
+	echo'<td>';
 	echo'<button onclick="post(\'Clean\', \'Favorites\')"><span class="mediumButton">🧼</span> <span align=left>Clean Favorites</span></button><br>';
+	echo'</td>';
+	echo'<td>';
+	echo'<button onclick="openVideoPicker()"><span class="mediumButton">➕</span> <span align=left>Create Animated Sticker</span></button><br>';
 	echo'</td>';
 	echo'</tr>';
 	echo'</table>';
@@ -441,7 +597,8 @@ echo'<div id=owner-server-content>';
 			}
 		echo'</div>';
 	echo'</div>';
-	echo '<br>=== Checking requirements ===<br>';
+
+	echo '=== Checking requirements ===<br>';
 	if (phpversion()) 								echo '👍 PHP(v'.phpversion().') webserver<br>';
 	else											echo '⚠ PHP(missing) webserver<br>';
 	$cwebpVersion = shell_exec('cwebp -version');
@@ -479,6 +636,8 @@ echo'<div id=owner-server-content>';
 	$usermedia = glob('User-Media/*');
 	if ($wamedia || $usermedia)						echo '👍 Media<br>';
 	else 											echo '⚠ Media is not accessible. Please map either WA-Media or User-Media<br>';
+	echo'<br>';
+
 
 
 	function showFavoritesDetails() {
@@ -688,5 +847,7 @@ echo'<div id=owner-server-content>';
 	
 
 echo'</div>';
+
+
 
 ?>
