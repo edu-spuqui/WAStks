@@ -1,15 +1,11 @@
 WAStks tool
 
-This tool hosts a website that allows for working with WhatsApp stickers, creating new stickers, creating new packages from 
-selected stickers, assigning up to 3 emojis per sticker in order to make the sticker searchable.
+This tool hosts a website that allows for working with WhatsApp stickers, creating new stickers, creating new packages from selected stickers, assigning up to 3 emojis per sticker in order to make the sticker searchable.
 
 This tool works as the server side of the WAStks Android App, which can be found on the Google Play Store at 
 https://play.google.com/store/apps/details?id=app.spuqui.wastks
-In the App you can choose the Owner Name and the Device Name in text input fields, composing the zrok tunnel link, like mine 
-"SpuquiPCwastks.share.zrok.io" is composed from my owner name "Spuqui" and my device name "PC".
-If you have the tool installed and running, and you enabled your zrok environment and chose the "zrok share" option, which 
-will share your stickers through the zrok tunnel online, you can point to your server (tool) in the Android app and download 
-your public sticker packs (and private packs also, with the password), then add these packs to WhatsApp.
+In the App you can choose the Owner Name and the Device Name in text input fields, composing the zrok tunnel link, like mine "SpuquiPCwastks.share.zrok.io" is composed from my owner name "Spuqui" and my device name "PC".
+If you have the tool installed and running, and you enabled your zrok environment and chose the "zrok share" option, which will share your stickers through the zrok tunnel online, you can point to your server (tool) in the Android app and download your public sticker packs (and private packs also, with the password), then add these packs to WhatsApp.
 
 How to install this tool in an Android device:
 - Get the Termux app from Google Play Store (https://play.google.com/store/apps/details?id=com.termux);
