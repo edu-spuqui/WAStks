@@ -1926,4 +1926,4 @@
   ,{ "id": "1925", "code": "U+1F3F4 U+E0067 U+E0062 U+E0065 U+E006E U+E0067 U+E007F", "sample": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "cat": "Flags", "subcat": "subdivision-flag", "name": "flag: England", "keywords": ["flag"] }
   ,{ "id": "1926", "code": "U+1F3F4 U+E0067 U+E0062 U+E0073 U+E0063 U+E0074 U+E007F", "sample": "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "cat": "Flags", "subcat": "subdivision-flag", "name": "flag: Scotland", "keywords": ["flag"] }
   ,{ "id": "1927", "code": "U+1F3F4 U+E0067 U+E0062 U+E0077 U+E006C U+E0073 U+E007F", "sample": "🏴󠁧󠁢󠁷󠁬󠁳󠁿", "cat": "Flags", "subcat": "subdivision-flag", "name": "flag: Wales", "keywords": ["flag"] }
-] } 
+]} 
