@@ -10,7 +10,7 @@
   ,{ "id": "9", "code": "U+1F642", "sample": "🙂", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto levemente sorridente", "keywords": ["feliz", "rosto", "rosto levemente sorridente", "rosto sorrindo", "sorriso", "sorriso leve"]}
   ,{ "id": "10", "code": "U+1F643", "sample": "🙃", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto de cabeça para baixo", "keywords": ["de cabeça para baixo", "rosto de cabeça para baixo", "rosto invertido"]}
   ,{ "id": "11", "code": "U+1FAE0", "sample": "🫠", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto derretendo", "keywords": ["calor", "derretendo", "derreter", "desaparecer", "dissolver", "envergonhada", "haha", "quente", "sarcasmo", "sarcástica", "vergonha"]}
-  ,{ "id": "12", "code": "U+1FAEB", "sample": "🫫", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto rachando", "keywords": ["decepção", "quebrar", "quebrar a cara", "resiliência", "revelação", "tensão", "transformação"]}
+  ,{ "id": "12", "code": "U+1FAEB", "sample": "🫫", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "⊛ rosto rachando", "keywords": ["decepção", "quebrar", "quebrar a cara", "resiliência", "revelação", "tensão", "transformação"]}
   ,{ "id": "13", "code": "U+1F609", "sample": "😉", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto com olho piscando", "keywords": ["flerte", "piscada", "rosto", "rosto com olho piscando", "rosto piscando"]}
   ,{ "id": "14", "code": "U+1F60A", "sample": "😊", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto sorridente com olhos sorridentes", "keywords": ["alegre", "encabulada", "envergonhada", "feliz", "fofo", "ruborizar", "satisfeita", "sim", "sorriso", "vergonha"]}
   ,{ "id": "15", "code": "U+1F607", "sample": "😇", "cat": "Smileys & Emotion", "subcat": "face-smiling", "name": "rosto sorridente com auréola", "keywords": ["anjinho", "anjo", "auréola", "inocente", "rosto", "rosto sorridente com auréola", "sorriso", "sorriso com auréola"]}
@@ -200,8 +200,8 @@
   ,{ "id": "199", "code": "U+1FAF5", "sample": "🫵", "cat": "People & Body", "subcat": "hand-single-finger", "name": "indicador apontando para o visualizador", "keywords": ["aí", "apontar", "cutucar", "dedo", "indicador", "indicador apontando para o visualizador", "mão", "tu", "você"]}
   ,{ "id": "200", "code": "U+1F44D", "sample": "👍", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "polegar para cima", "keywords": ["beleza", "cima", "concordo", "dedão", "joia", "mão", "ok", "polegar", "sim", "sinal", "valeu"]}
   ,{ "id": "201", "code": "U+1F44E", "sample": "👎", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "polegar para baixo", "keywords": ["dedão", "dedão para baixo", "desaprovação", "desaprovado", "mão", "não", "não gostei", "para baixo", "polegar para baixo", "ruim", "sinal"]}
-  ,{ "id": "202", "code": "U+1FAF9", "sample": "🫹", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "sinal de polegar para a esquerda", "keywords": ["apontar", "aquele", "aquilo", "esquerda", "essa", "esse", "esta", "este", "isso", "isto", "lado", "neutro"]}
-  ,{ "id": "203", "code": "U+1FAFA", "sample": "🫺", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "sinal de polegar para a direita", "keywords": ["apontar", "aquele", "aquilo", "direita", "essa", "esse", "esta", "este", "isso", "isto", "lado", "neutro"]}
+  ,{ "id": "202", "code": "U+1FAF9", "sample": "🫹", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "⊛ sinal de polegar para a esquerda", "keywords": ["apontar", "aquele", "aquilo", "esquerda", "essa", "esse", "esta", "este", "isso", "isto", "lado", "neutro"]}
+  ,{ "id": "203", "code": "U+1FAFA", "sample": "🫺", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "⊛ sinal de polegar para a direita", "keywords": ["apontar", "aquele", "aquilo", "direita", "essa", "esse", "esta", "este", "isso", "isto", "lado", "neutro"]}
   ,{ "id": "204", "code": "U+270A", "sample": "✊", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "punho levantado", "keywords": ["pedra", "punho", "punho erguido", "punho levantado", "solidariedade"]}
   ,{ "id": "205", "code": "U+1F44A", "sample": "👊", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "soco", "keywords": ["beleza", "fechado", "força", "mão", "punho", "soco", "tá ligado"]}
   ,{ "id": "206", "code": "U+1F91B", "sample": "🤛", "cat": "People & Body", "subcat": "hand-fingers-closed", "name": "punho esquerdo", "keywords": ["esquerdo", "fechada", "mão", "punho", "soco"]}
@@ -357,21 +357,9 @@
   ,{ "id": "356", "code": "U+1F934", "sample": "🤴", "cat": "People & Body", "subcat": "person-role", "name": "príncipe", "keywords": ["príncipe", "Realeza", "rei"]}
   ,{ "id": "357", "code": "U+1F478", "sample": "👸", "cat": "People & Body", "subcat": "person-role", "name": "princesa", "keywords": ["conto", "coroa", "fadas", "fantasia", "loira", "menina", "mulher", "pessoas", "princesa", "rainha"]}
   ,{ "id": "358", "code": "U+1F473", "sample": "👳", "cat": "People & Body", "subcat": "person-role", "name": "pessoa com turbante", "keywords": ["pessoa", "pessoa com turbante", "turbante"]}
-  ,{ "id": "359", "code": "U+1F473 U+200D U+2642 U+FE0F", "sample": "👳‍♂️", "cat": "People & Body", "subcat": "person-role", "name": "homem com turbante",
-			"keywords": [
-				"homem",
-				"turbante",
-				"vestindo"
-			]
-		},
-        { "id": "360", "code": "U+1F473 U+200D U+2640 U+FE0F", "sample": "👳‍♀️", "cat": "People & Body", "subcat": "person-role", "name": "mulher com turbante",
-			"keywords": [
-				"mulher",
-				"turbante",
-				"vestindo"
-			]
-},
-        { "id": "361", "code": "U+1F472", "sample": "👲", "cat": "People & Body", "subcat": "person-role", "name": "homem de boné", "keywords": ["chapéu chinês", "gua pi mao", "guapimao", "homem com gua pi mao", "homem de boné", "pessoas"]}
+  ,{ "id": "359", "code": "U+1F473 U+200D U+2642 U+FE0F", "sample": "👳‍♂️", "cat": "People & Body", "subcat": "person-role", "name": "homem com turbante", "keywords": ["homem", "turbante", "vestindo"]}
+  ,{ "id": "360", "code": "U+1F473 U+200D U+2640 U+FE0F", "sample": "👳‍♀️", "cat": "People & Body", "subcat": "person-role", "name": "mulher com turbante", "keywords": ["mulher", "turbante", "vestindo"]}
+  ,{ "id": "361", "code": "U+1F472", "sample": "👲", "cat": "People & Body", "subcat": "person-role", "name": "homem de boné", "keywords": ["chapéu chinês", "gua pi mao", "guapimao", "homem com gua pi mao", "homem de boné", "pessoas"]}
   ,{ "id": "362", "code": "U+1F9D5", "sample": "🧕", "cat": "People & Body", "subcat": "person-role", "name": "mulher com véu", "keywords": ["cabeça", "hijab", "lenço", "mulher"]}
   ,{ "id": "363", "code": "U+1F935", "sample": "🤵", "cat": "People & Body", "subcat": "person-role", "name": "pessoa de smoking", "keywords": ["festa", "gala", "homem", "homem de smoking", "noivo", "pessoa de smoking", "smoking"]}
   ,{ "id": "364", "code": "U+1F935 U+200D U+2642 U+FE0F", "sample": "🤵‍♂️", "cat": "People & Body", "subcat": "person-role", "name": "homem de smoking", "keywords": ["casamento", "formal", "homem", "noivo", "smoking"]}
@@ -694,7 +682,7 @@
   ,{ "id": "681", "code": "U+1F9AA", "sample": "🦪", "cat": "Animals & Nature", "subcat": "animal-marine", "name": "ostra", "keywords": ["frutos do mar", "mar", "mergulho", "ostra", "pérola"]}
   ,{ "id": "682", "code": "U+1F40C", "sample": "🐌", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "caracol", "keywords": ["animal", "caracol", "escargot"]}
   ,{ "id": "683", "code": "U+1F98B", "sample": "🦋", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "borboleta", "keywords": ["beleza", "borboleta", "inseto"]}
-  ,{ "id": "684", "code": "U+1FACC", "sample": "🫌", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "borboleta-monarca", "keywords": ["esperança", "frágil", "inseto", "lagarta", "metamorfose", "migração", "mudança", "transformação"]}
+  ,{ "id": "684", "code": "U+1FACC", "sample": "🫌", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "⊛ borboleta-monarca", "keywords": ["esperança", "frágil", "inseto", "lagarta", "metamorfose", "migração", "mudança", "transformação"]}
   ,{ "id": "685", "code": "U+1F41B", "sample": "🐛", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "inseto", "keywords": ["animal", "centopeia", "inseto", "lagarta"]}
   ,{ "id": "686", "code": "U+1F41C", "sample": "🐜", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "formiga", "keywords": ["animal", "formiga", "inseto"]}
   ,{ "id": "687", "code": "U+1F41D", "sample": "🐝", "cat": "Animals & Nature", "subcat": "animal-bug", "name": "abelha", "keywords": ["abelha", "animal", "inseto", "natureza"]}
@@ -766,7 +754,7 @@
   ,{ "id": "753", "code": "U+1F336", "sample": "🌶", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "pimenta", "keywords": ["apimentada", "apimentado", "pimenta", "tempero"]}
   ,{ "id": "754", "code": "U+1FAD1", "sample": "🫑", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "pimentão", "keywords": ["alimento", "capsicum", "comida", "pimenta", "pimentão", "pimentão verde", "vegetal"]}
   ,{ "id": "755", "code": "U+1F952", "sample": "🥒", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "pepino", "keywords": ["comida", "fome", "legume", "pepino", "picles", "salada", "vegetal"]}
-  ,{ "id": "756", "code": "U+1FADD", "sample": "🫝", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "picles", "keywords": ["condimento", "conserva", "fermentar", "pepino", "picles", "problema", "salmoura"]}
+  ,{ "id": "756", "code": "U+1FADD", "sample": "🫝", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "⊛ picles", "keywords": ["condimento", "conserva", "fermentar", "pepino", "picles", "problema", "salmoura"]}
   ,{ "id": "757", "code": "U+1F96C", "sample": "🥬", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "verdura", "keywords": ["alface", "bok choy", "comida", "couve", "hambúrguer", "repolho", "repolho chinês", "salada", "verdura"]}
   ,{ "id": "758", "code": "U+1F966", "sample": "🥦", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "brócolis", "keywords": ["brócoli", "brócolis"]}
   ,{ "id": "759", "code": "U+1F9C4", "sample": "🧄", "cat": "Food & Drink", "subcat": "food-vegetable", "name": "alho", "keywords": ["alho", "tempero"]}
@@ -987,7 +975,7 @@
   ,{ "id": "974", "code": "U+1F6A6", "sample": "🚦", "cat": "Travel & Places", "subcat": "transport-ground", "name": "semáforo vertical", "keywords": ["cruzamento", "luz", "semáforo", "sinal", "sinaleira", "trânsito", "vertical"]}
   ,{ "id": "975", "code": "U+1F6D1", "sample": "🛑", "cat": "Travel & Places", "subcat": "transport-ground", "name": "sinal de pare", "keywords": ["pare", "sinal", "sinal de pare"]}
   ,{ "id": "976", "code": "U+1F6A7", "sample": "🚧", "cat": "Travel & Places", "subcat": "transport-ground", "name": "em construção", "keywords": ["construção", "em construção", "símbolo", "símbolo para “em construção”"]}
-  ,{ "id": "977", "code": "U+1F6D9", "sample": "🛙", "cat": "Travel & Places", "subcat": "transport-water", "name": "farol", "keywords": ["esperança", "iluminação", "luz", "mar", "marítimo", "navegação", "orientação", "sinal"]}
+  ,{ "id": "977", "code": "U+1F6D9", "sample": "🛙", "cat": "Travel & Places", "subcat": "transport-water", "name": "⊛ farol", "keywords": ["esperança", "iluminação", "luz", "mar", "marítimo", "navegação", "orientação", "sinal"]}
   ,{ "id": "978", "code": "U+2693", "sample": "⚓", "cat": "Travel & Places", "subcat": "transport-water", "name": "âncora", "keywords": ["âncora", "marinha", "navegar", "sinal"]}
   ,{ "id": "979", "code": "U+1F6DF", "sample": "🛟", "cat": "Travel & Places", "subcat": "transport-water", "name": "boia", "keywords": ["boia", "colete", "flutuar", "guarda-vidas", "guardar", "nadar", "resgate", "salva", "salva-vidas", "segurança", "vidas"]}
   ,{ "id": "980", "code": "U+26F5", "sample": "⛵", "cat": "Travel & Places", "subcat": "transport-water", "name": "barco a vela", "keywords": ["barco", "iate", "navegar", "oceano", "praia", "resort", "vela"]}
@@ -1087,7 +1075,7 @@
   ,{ "id": "1074", "code": "U+2603", "sample": "☃", "cat": "Travel & Places", "subcat": "sky & weather", "name": "boneco de neve", "keywords": ["boneco", "clima", "frio", "inverno", "neve"]}
   ,{ "id": "1075", "code": "U+26C4", "sample": "⛄", "cat": "Travel & Places", "subcat": "sky & weather", "name": "boneco de neve sem neve", "keywords": ["boneco", "frio", "inverno", "neve"]}
   ,{ "id": "1076", "code": "U+2604", "sample": "☄", "cat": "Travel & Places", "subcat": "sky & weather", "name": "cometa", "keywords": ["cometa", "espaço", "estrela cadente", "meteoro", "satélite"]}
-  ,{ "id": "1077", "code": "U+1FA8B", "sample": "🪋", "cat": "Travel & Places", "subcat": "sky & weather", "name": "meteoro", "keywords": ["apocalipse", "bola de fogo", "espaço", "estrela", "gravidade", "queda", "rocha"]}
+  ,{ "id": "1077", "code": "U+1FA8B", "sample": "🪋", "cat": "Travel & Places", "subcat": "sky & weather", "name": "⊛ meteoro", "keywords": ["apocalipse", "bola de fogo", "espaço", "estrela", "gravidade", "queda", "rocha"]}
   ,{ "id": "1078", "code": "U+1F525", "sample": "🔥", "cat": "Travel & Places", "subcat": "sky & weather", "name": "fogo", "keywords": ["chama", "fogo"]}
   ,{ "id": "1079", "code": "U+1F4A7", "sample": "💧", "cat": "Travel & Places", "subcat": "sky & weather", "name": "gota", "keywords": ["com suor", "engraçado", "gota", "gota de suor", "suor"]}
   ,{ "id": "1080", "code": "U+1F30A", "sample": "🌊", "cat": "Travel & Places", "subcat": "sky & weather", "name": "onda", "keywords": ["água", "mar", "oceano", "onda", "praia", "surfe", "tsunami"]}
@@ -1338,7 +1326,7 @@
   ,{ "id": "1325", "code": "U+1F58C", "sample": "🖌", "cat": "Objects", "subcat": "writing", "name": "pincel", "keywords": ["pincel", "pintando", "pintar"]}
   ,{ "id": "1326", "code": "U+1F58D", "sample": "🖍", "cat": "Objects", "subcat": "writing", "name": "giz de cera", "keywords": ["cera", "desenho", "giz", "vermelho"]}
   ,{ "id": "1327", "code": "U+1F4DD", "sample": "📝", "cat": "Objects", "subcat": "writing", "name": "memorando", "keywords": ["anotações", "caderno", "comunicação", "lápis", "memorando", "notas"]}
-  ,{ "id": "1328", "code": "U+1FA8C", "sample": "🪌", "cat": "Objects", "subcat": "writing", "name": "borracha", "keywords": ["apagar", "correção", "desenho", "desfazer", "equívoco", "erro", "escrita", "excluir", "passar", "remover"]}
+  ,{ "id": "1328", "code": "U+1FA8C", "sample": "🪌", "cat": "Objects", "subcat": "writing", "name": "⊛ borracha", "keywords": ["apagar", "correção", "desenho", "desfazer", "equívoco", "erro", "escrita", "excluir", "passar", "remover"]}
   ,{ "id": "1329", "code": "U+1F4BC", "sample": "💼", "cat": "Objects", "subcat": "office", "name": "maleta", "keywords": ["mala", "maleta", "pasta"]}
   ,{ "id": "1330", "code": "U+1F4C1", "sample": "📁", "cat": "Objects", "subcat": "office", "name": "pasta de arquivos", "keywords": ["arquivo", "pasta", "pasta de arquivos"]}
   ,{ "id": "1331", "code": "U+1F4C2", "sample": "📂", "cat": "Objects", "subcat": "office", "name": "pasta de arquivos aberta", "keywords": ["aberta", "abrir", "arquivo", "pasta"]}
@@ -1368,7 +1356,7 @@
   ,{ "id": "1355", "code": "U+1F510", "sample": "🔐", "cat": "Objects", "subcat": "lock", "name": "cadeado fechado com chave", "keywords": ["cadeado", "chave", "fechado", "seguro", "trancado"]}
   ,{ "id": "1356", "code": "U+1F511", "sample": "🔑", "cat": "Objects", "subcat": "lock", "name": "chave", "keywords": ["chave", "senha", "trancado", "trancar"]}
   ,{ "id": "1357", "code": "U+1F5DD", "sample": "🗝", "cat": "Objects", "subcat": "lock", "name": "chave antiga", "keywords": ["antiga", "chave", "fechadura"]}
-  ,{ "id": "1358", "code": "U+1FA8D", "sample": "🪍", "cat": "Objects", "subcat": "tool", "name": "rede com cabo", "keywords": ["armadilha", "capturar", "coletar", "malha"]}
+  ,{ "id": "1358", "code": "U+1FA8D", "sample": "🪍", "cat": "Objects", "subcat": "tool", "name": "⊛ rede com cabo", "keywords": ["armadilha", "capturar", "coletar", "malha"]}
   ,{ "id": "1359", "code": "U+1F528", "sample": "🔨", "cat": "Objects", "subcat": "tool", "name": "martelo", "keywords": ["construção", "ferramenta", "martelada", "martelo", "reparo"]}
   ,{ "id": "1360", "code": "U+1FA93", "sample": "🪓", "cat": "Objects", "subcat": "tool", "name": "machado", "keywords": ["cortar", "machado", "madeira", "partir"]}
   ,{ "id": "1361", "code": "U+26CF", "sample": "⛏", "cat": "Objects", "subcat": "tool", "name": "picareta", "keywords": ["ferramenta", "mineração", "picareta"]}
