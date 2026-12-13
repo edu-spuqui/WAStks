@@ -25,6 +25,9 @@ fi
 if ! dpkg -s exiftool >/dev/null 2>&1; then
 	pkg install -y exiftool
 fi
+if ! dpkg -s ffmpeg >/dev/null 2>&1; then
+	pkg install -y ffmpeg
+fi
 echo Configuring Apache for WAStks...
 if [ ! -f "$PREFIX/etc/apache2/httpd-original.conf" ]; then
 	echo - Creating backup of original httpd.conf file...

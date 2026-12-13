@@ -6,9 +6,15 @@ set_time_limit(60);
 $origName = (string)($_FILES['videoClip']['name']);
 $uploadedSize = (int)($_FILES['videoClip']['size'] ?? 0);
 $rawSourceName = (string)($_POST['sourceName']);
-$sourceStem = pathinfo(basename($rawSourceName), PATHINFO_FILENAME);
-$safeStem = preg_replace('/[^A-Za-z0-9._-]+/', '_', $sourceStem);
-$safeStem = trim($safeStem, '._-');
+// Truncate everything after a 4-digit year (1900-2099)
+$shortStem = preg_replace('/\b(19\d{2}|20\d{2})\b.*/', '$1', $rawSourceName);
+// Keep letters, numbers, spaces, dots, underscores, and hyphens; collapse repeated spaces
+$safeStem = preg_replace('/[^A-Za-z0-9._ -]+/', '', $shortStem);
+$safeStem = preg_replace('/\s+/', ' ', $safeStem);
+$safeStem = trim($safeStem, " ._-");
+if (strlen($safeStem) > 44) {
+    $safeStem = rtrim(substr($safeStem, 0, 44), " ._-");
+}
 
 $logDir = __DIR__ . '/temp/logs/';
 $mp4Dir = __DIR__ . '/temp/mp4/';
@@ -267,9 +273,9 @@ if ($rawExportFps == 'original')	$fpsVal = round($detectedFps,3);
 else								$fpsVal = $rawExportFps;
 
 $totalFrames = ceil($duration * $fpsVal);
-if ($totalFrames <= 10) {
+if ($totalFrames < 10) {
 	$framePattern = $pngBaseDir . $safeStem . '%01d.png';
-} elseif ($totalFrames <= 100) {
+} elseif ($totalFrames < 100) {
 	$framePattern = $pngBaseDir . $safeStem . '%02d.png';
 } else {
 	$framePattern = $pngBaseDir . $safeStem . '%03d.png';

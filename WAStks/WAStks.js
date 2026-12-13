@@ -515,7 +515,7 @@ async function postSuccessful(parsedResponse, command, reference, reqID) {
 		else if (reference=='Workshop') { loadContent('workshop', 'workshop.php'); }
 		const request = document.getElementById('cr'+reqID);
 		if (request) {
-			react = request.querySelector('span.react');
+			const react = request.querySelector('span.react');
 			request.classList.add('success');
 			react.innerHTML = '👍';
 			react.style.display = 'flex';
@@ -545,7 +545,7 @@ function dropHandlerWorkshop(ev) {
 
 			if (isLocal) {
 				console.log("Verdict: LOCAL - Path:", url.pathname);
-				localPath = decodeURIComponent(url.pathname);
+				const localPath = decodeURIComponent(url.pathname);
 				post('Link', localPath.substring(1));
 			} else {
 				console.log("Verdict: REMOTE - Full URL:", urlData);
@@ -703,14 +703,16 @@ function toggleSearch() {
 		if (notsearchablestkcards) notsearchablestkcards.forEach( function (stkcard) {
 			if (stkcard.classList.contains('hide')) stkcard.classList.remove('hide');
 		});
-		updateVisibleStickersCount();
+		toggleFolderFilter('Favorites');
+		// updateVisibleStickersCount();
 	} else {
-		toggleFolderFilter('');
-		stickerSearchTog.classList.add('toggled');
+		// toggleFolderFilter('');
+		clearAllFilterVisuals();
 		notsearchablestkcards = allStickers.querySelectorAll('span.stickercardholder:not(.searchable)');
 		if (notsearchablestkcards) notsearchablestkcards.forEach( function (stkcard) {
 			if (!stkcard.classList.contains('hide')) stkcard.classList.add('hide');
 		});
+		stickerSearchTog.classList.add('toggled');
 		updateVisibleStickers(searchInput.value);
 		updateVisibleStickersCount();
 		searchInput.focus();
@@ -718,6 +720,7 @@ function toggleSearch() {
 }
 function toggleFolderFilter(folder) {
 	clearAllFilterVisuals();
+	const allStickers = document.getElementById('allStickers');
 	const stickerSearchTog = document.getElementById("stickerSearchTog");
 	if (stickerSearchTog) if (stickerSearchTog.classList.contains('toggled')) {
 		stickerSearchTog.classList.remove('toggled');
@@ -728,7 +731,8 @@ function toggleFolderFilter(folder) {
 		});
 		updateVisibleStickersCount();
 	}
-	const StickerCards = document.getElementById('allStickers').querySelectorAll("span.stickercardholder");
+	
+	const StickerCards = allStickers.querySelectorAll("span.stickercardholder");
 	const allFolders = document.getElementById('allFolders');
 	let searchMode = stickerSearchTog.classList.contains('toggled');
 	if (folder) {
@@ -808,7 +812,8 @@ function toggleFolderFilter(folder) {
 	} else {
 		// Clear all filters
 		setCookie('filteredFolder','',1);
-		if (StickerCards) StickerCards.forEach( function (stkcard) {
+		const FilteredStickerCards = allStickers.querySelectorAll("span.stickercardholder.folderfiltered");
+		if (FilteredStickerCards) FilteredStickerCards.forEach( function (stkcard) {
 			// Remove folder-specific tracking
 			stkcard.classList.remove('folderfiltered');
 			
@@ -824,14 +829,6 @@ function toggleFolderFilter(folder) {
 				}
 			}
 		} );
-		
-		const stickerPackNameInput = document.getElementById('stickerPackName');
-		if (stickerPackNameInput) stickerPackNameInput.value="";
-
-		const folderToggles = allFolders.querySelectorAll('button.toggled');
-		folderToggles.forEach( function (togs) {
-			togs.classList.remove('toggled');
-		} );
 	}
 	
 	if (searchMode) {
@@ -843,11 +840,12 @@ function clearAllFilterVisuals() {
     const allStickers = document.getElementById('allStickers');
 	if (allStickers) {
 		// 1. Target every possible button in the filter bar
-		const filterButtons = allStickers.querySelectorAll('.folderButton button');
-		filterButtons.forEach(btn => {
-			btn.classList.remove('toggled');
-			btn.classList.remove('active');
-		});
+		const allFolders = document.getElementById('allFolders');
+		const folderToggles = allFolders.querySelectorAll('button.toggled');
+		folderToggles.forEach( function (togs) {
+			togs.classList.remove('toggled');
+			togs.classList.remove('active');
+		} );
 
 		// 2. Clear Search UI (Optional but recommended for a 'Total Reset')
 		const stickerSearchTog = document.getElementById("stickerSearchTog");
@@ -858,6 +856,7 @@ function clearAllFilterVisuals() {
 		const stickerPackNameInput = document.getElementById('stickerPackName');
 		if (stickerPackNameInput) stickerPackNameInput.value="";
 	}
+
 }
 function stkzoom(index) {
 	const img = document.getElementById(index+'img');
@@ -1234,14 +1233,14 @@ function updateVisibleStickers(value) {
 }
 function updateVisibleStickersCount() {
 	const allStickers = document.getElementById("allStickers");
-	if (allStickers) visiblestkcards = allStickers.querySelectorAll('span.stickercardholder:not(.hide)');
+	const visiblestkcards = allStickers.querySelectorAll('span.stickercardholder:not(.hide)');
 	const visibleStickersCount = visiblestkcards.length;
 	const visibleStickersCountSpan = document.getElementById("visibleStickersCount");
 	if (visibleStickersCountSpan) visibleStickersCountSpan.innerHTML = visibleStickersCount;
 }
 function updateAllStickersCount() {
 	const allStickers = document.getElementById("allStickers");
-	if (allStickers) stkcards = document.getElementById('allStickers').querySelectorAll('span.stickercardholder');
+	const stkcards = allStickers.querySelectorAll('span.stickercardholder');
 	const allStickersCount = stkcards.length;
 	const allStickersCountSpan = document.getElementById("allStickersCount");
 	if (allStickersCountSpan) allStickersCountSpan.innerHTML = allStickersCount;
@@ -3486,7 +3485,7 @@ window.onload = async function() {
 			document.getElementById('packageworkshop').click();
 		}
 	});	
-	
+
 	document.getElementById('ownerLoginPage').scrollIntoView({ behavior: 'instant' });
 	await loadContent('owner-login', 'owner-login.php');
 
@@ -3516,11 +3515,10 @@ window.onload = async function() {
 		document.getElementById('serverChatPage').scrollIntoView({ behavior: 'smooth' });
 		fullServerMsg('For instructions on how to install the WAStks tool on an Android device, swipe right and hide stickers or just <button onclick="howtoinstall();">click here</button>.','');
 	}
-
+	scrollToBottomOfDiv('serverChat');
+	
 	console.log(getTimestamp() + ' Loading Stickers');
 	await buildStickersFromManifest();
 	enableHorizontalDrag('#allFolders');
-	
-	adjustDynamicHeight();
-	scrollToBottomOfDiv('serverChat');
+	adjustDynamicHeight();	
 };
